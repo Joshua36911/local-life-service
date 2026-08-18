@@ -94,7 +94,8 @@ public class VoucherServiceImpl extends ServiceImpl<VoucherMapper, Voucher> impl
     
     @Override
     public Long addVoucher(VoucherDto voucherDto) {
-        Voucher one = lambdaQuery().orderByDesc(Voucher::getId).one();
+        // 分表下必须带 LIMIT：无 LIMIT 的排序取单条会被广播到每张物理表各返回一行，导致 selectOne 报 TooManyResultsException
+        Voucher one = lambdaQuery().orderByDesc(Voucher::getId).last("LIMIT 1").one();
         long newId = 1L;
         if (one != null) {
             newId = one.getId() + 1;

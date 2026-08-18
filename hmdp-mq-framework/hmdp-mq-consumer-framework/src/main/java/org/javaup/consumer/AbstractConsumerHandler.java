@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * @program: 黑马点评-plus升级版实战项目。添加 阿星不是程序员 微信，添加时备注 点评 来获取项目的完整资料
- * @description: Kafka 抽象基类。
+ * @description: RabbitMQ 消费抽象基类（由 Kafka 版迁移，逻辑不变）。
  * @author: 阿星不是程序员
  **/
 @Slf4j
@@ -50,18 +50,18 @@ public abstract class AbstractConsumerHandler<T> {
     }
    
     protected Boolean beforeConsume(MessageExtend<T> message) {
-        log.info("kafka message before consume success, uuid={}, key={}", message.getUuid(), message.getKey());
+        log.info("rabbitmq message before consume, uuid={}, key={}", message.getUuid(), message.getKey());
         return true;
     }
     
     protected abstract void doConsume(MessageExtend<T> message);
     
     protected void afterConsumeSuccess(MessageExtend<T> message) {
-        log.info("kafka message consume success, uuid={}, key={}", message.getUuid(), message.getKey());
+        log.info("rabbitmq message consume success, uuid={}, key={}", message.getUuid(), message.getKey());
     }
     
     protected void afterConsumeFailure(MessageExtend<T> message, Throwable throwable) {
-        log.error("kafka message consume failed, uuid={}, key={}, messageBody={}",
+        log.error("rabbitmq message consume failed, uuid={}, key={}, messageBody={}",
                 message.getUuid(), message.getKey(), JSON.toJSONString(message.getMessageBody()), throwable);
     }
     

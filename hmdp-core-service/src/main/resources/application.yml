@@ -26,30 +26,17 @@ spring:
     date-format: yyyy-MM-dd HH:mm:ss
     generator:
       WRITE_NUMBERS_AS_STRINGS: true
-  kafka:
-    bootstrap-servers: localhost:9092
-    producer:
-      acks: all
-      retries: 5
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-      properties:
-        enable.idempotence: true
-        max.in.flight.requests.per.connection: 5
-    consumer:
-      #默认的消费组ID
-      group-id: create_voucher_order
-      #是否自动提交offset
-      enable-auto-commit: false
-      # 当kafka中没有初始offset或offset超出范围时将自动重置offset
-      # earliest:重置为分区中最小的offset;
-      # latest:重置为分区中最新的offset(消费分区中新产生的数据);
-      # none:只要有一个分区不存在已提交的offset,就抛出异常;
-      auto-offset-reset: latest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest
     listener:
-      ack-mode: manual_immediate
+      simple:
+        # 手动 ack：消费成功 basicAck，失败 basicNack(requeue) 重试
+        acknowledge-mode: manual
+        retry:
+          enabled: false
 mybatis-plus:
   type-aliases-package: org.javaup.entity # 别名扫描包
   configuration:
@@ -71,6 +58,32 @@ bloom-filter:
       name: voucher-id-bloom
       expected-insertions: 100000
       false-probability: 0.01
+ai:
+  base-url: https://api.deepseek.com/chat/completions
+  model: deepseek-v4-flash
+  api-key: ${DEEPSEEK_API_KEY:}
+  timeout: 30
+  system-prompt: >
+    你是「黑马点评」本地生活平台的 AI 客服助手，帮助用户解答关于店铺、美食、优惠券、
+    秒杀活动等本地生活问题。回答简洁、友好、口语化，使用中文。不知道的不要瞎编，
+    建议用户咨询平台客服。
+# 限流配置：压测时本机 IP 加入白名单绕过 IP 级限流（保留用户级限流）
+rate-limit:
+  ip-whitelist: ["127.0.0.1", "0:0:0:0:0:0:0:1", "::1"]
+  ip-window-millis: 5000
+  ip-max-attempts: 1000
+  user-window-millis: 60000
+  user-max-attempts: 1000
+  issue:
+    ip-window-millis: 5000
+    ip-max-attempts: 1000
+    user-window-millis: 60000
+    user-max-attempts: 1000
+  seckill:
+    ip-window-millis: 5000
+    ip-max-attempts: 1000
+    user-window-millis: 60000
+    user-max-attempts: 1000
 management:
   endpoints:
     web:

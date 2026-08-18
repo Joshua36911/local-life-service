@@ -8,7 +8,7 @@ import {
 import { ref } from 'vue'
 import router from '@/router'
 import FootBar from '@/components/FootBar.vue'
-import { User } from '@element-plus/icons-vue'
+import { User, ChatDotRound } from '@element-plus/icons-vue'
 const isReachBottom = ref(false)
 const types = ref([])
 const blogs = ref([])
@@ -94,6 +94,10 @@ const toBlogDetail = (b) => {
 const toInfo = () => {
   router.push('/InfoHtml')
 }
+// 跳转到 AI 客服
+const toAiChat = () => {
+  router.push('/aiChat')
+}
 </script>
 
 <template>
@@ -108,6 +112,9 @@ const toInfo = () => {
     </div>
     <div class="header-icon" @click="toInfo">
       <el-icon><User /></el-icon>
+    </div>
+    <div class="header-icon ai-entry" @click="toAiChat">
+      <el-icon><ChatDotRound /></el-icon>
     </div>
   </div>
   <div class="type-list">

@@ -51,3 +51,6 @@ document
 ### Node ###
 node_modules/
 hmdp-vue3/dist/
+
+# 压测报告(本地生成)
+秒杀压测报告.html

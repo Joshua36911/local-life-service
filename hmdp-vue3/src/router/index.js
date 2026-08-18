@@ -39,6 +39,11 @@ const router = createRouter({
       component: () => import('@/views/info/InfoHtml.vue')
     },
     {
+      path: '/aiChat',
+      name: 'AiChat',
+      component: () => import('@/views/ai/AiChat.vue')
+    },
+    {
       path: '/InfoEdit',
       component: () => import('@/views/info/InfoEdit.vue')
     },

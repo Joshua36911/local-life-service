@@ -8,7 +8,7 @@ import org.javaup.kafka.message.SeckillVoucherMessage;
 import org.javaup.kafka.redis.RedisVoucherData;
 import org.javaup.message.MessageExtend;
 import org.javaup.toolkit.SnowflakeIdGenerator;
-import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -27,8 +27,8 @@ public class SeckillVoucherProducer extends AbstractProducerHandler<MessageExten
     @Resource
     private RedisVoucherData redisVoucherData;
     
-    public SeckillVoucherProducer(final KafkaTemplate<String,MessageExtend<SeckillVoucherMessage>> kafkaTemplate) {
-        super(kafkaTemplate);
+    public SeckillVoucherProducer(final RabbitTemplate rabbitTemplate) {
+        super(rabbitTemplate);
     }
     
     @Override

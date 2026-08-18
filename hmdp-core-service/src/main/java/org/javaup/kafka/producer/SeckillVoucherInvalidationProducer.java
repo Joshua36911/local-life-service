@@ -5,11 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.javaup.AbstractProducerHandler;
 import org.javaup.kafka.message.SeckillVoucherInvalidationMessage;
 import org.javaup.message.MessageExtend;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.support.PropertiesLoaderSupport;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 
 import io.micrometer.core.instrument.MeterRegistry;
@@ -36,8 +35,8 @@ public class SeckillVoucherInvalidationProducer extends AbstractProducerHandler<
     @Autowired
     private PropertiesLoaderSupport propertiesLoaderSupport;
     
-    public SeckillVoucherInvalidationProducer(final KafkaTemplate<String, MessageExtend<SeckillVoucherInvalidationMessage>> kafkaTemplate) {
-        super(kafkaTemplate);
+    public SeckillVoucherInvalidationProducer(final RabbitTemplate rabbitTemplate) {
+        super(rabbitTemplate);
     }
    
     @Resource
@@ -110,10 +109,8 @@ public class SeckillVoucherInvalidationProducer extends AbstractProducerHandler<
     }
     
     @Override
-    protected void afterSendSuccess(SendResult<String, MessageExtend<SeckillVoucherInvalidationMessage>> result) {
-        super.afterSendSuccess(result);
-        String topic = result.getRecordMetadata().topic();
-        MessageExtend<SeckillVoucherInvalidationMessage> message = result.getProducerRecord().value();
+    protected void afterSendSuccess(String topic, MessageExtend<SeckillVoucherInvalidationMessage> message) {
+        super.afterSendSuccess(topic, message);
         boolean dlqReplay = message != null && message.getHeaders() != null && "1".equals(message.getHeaders().getOrDefault("dlqReplayCount", "0"));
         safeInc("seckill_invalidation_send_success", "topic", topic);
         if (dlqReplay) {

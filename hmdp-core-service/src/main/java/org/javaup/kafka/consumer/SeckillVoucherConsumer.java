@@ -20,13 +20,14 @@ import org.javaup.service.ISeckillVoucherService;
 import org.javaup.service.IVoucherOrderService;
 import org.javaup.service.IVoucherReconcileLogService;
 import org.javaup.toolkit.SnowflakeIdGenerator;
-import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.support.Acknowledgment;
-import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.support.AmqpHeaders;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.Headers;
 import org.springframework.stereotype.Component;
+import com.rabbitmq.client.Channel;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
@@ -118,16 +119,22 @@ public class SeckillVoucherConsumer extends AbstractConsumerHandler<SeckillVouch
     }
     
    
-    @KafkaListener(
-            topics = {SPRING_INJECT_PREFIX_DISTINCTION_NAME + "-" + SECKILL_VOUCHER_TOPIC}
+    @RabbitListener(
+            queues = {SPRING_INJECT_PREFIX_DISTINCTION_NAME + "-" + SECKILL_VOUCHER_TOPIC}
     )
     public void onMessage(String value,
                           @Headers Map<String, Object> headers,
-                          @Header(name = KafkaHeaders.RECEIVED_KEY, required = false) String key,
-                          Acknowledgment acknowledgment) {
-        consumeRaw(value, key, headers);
-        if (acknowledgment != null) {
-            acknowledgment.acknowledge();
+                          Channel channel,
+                          @Header(name = AmqpHeaders.DELIVERY_TAG) long deliveryTag) throws IOException {
+        try {
+            consumeRaw(value, null, headers);
+            // 消费成功，手动确认
+            channel.basicAck(deliveryTag, false);
+        } catch (Throwable t) {
+            // 消费失败：回滚逻辑已在 afterConsumeFailure 处理，requeue 重试
+            // 延迟超过阈值的消息在 beforeConsume 中被丢弃（返回 false 不抛异常，走 ack）
+            log.error("秒杀券下单消息消费失败，requeue 重试，deliveryTag={}", deliveryTag, t);
+            channel.basicNack(deliveryTag, false, true);
         }
     }
     
